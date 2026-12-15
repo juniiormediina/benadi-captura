@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C1C1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Captura Benadi">
+<title>Captura de datos · Benadi Company</title>
+<meta name="claude:search" content="Formulario para registrar desde el celular clientes, vehículos, instalaciones, componentes, mantenimientos, planes de mantenimiento y servicios de equipos oleohidráulicos. Funciona sin internet y sincroniza con una base de datos Supabase al iniciar sesión. Exporta a JSON, CSV o Excel.">
+<style>
+:root{
+  --papel:#F7F5F0; --arena:#ECE8E0; --piedra:#6B675F; --grafito:#1C1C1A;
+  --naranja:#E8622A; --naranja-txt:#B4461C; --verde:#2F6B4F; --borde:#D9D3C7; --blanco:#FFFFFF; --rojo:#9B1C1C;
+  --sa-b:env(safe-area-inset-bottom,0px); --sa-l:env(safe-area-inset-left,0px); --sa-r:env(safe-area-inset-right,0px); --sa-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--papel);color:var(--grafito);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding-left:calc(16px + var(--sa-l));padding-right:calc(16px + var(--sa-r))}
+header.top{background:var(--grafito);color:var(--papel);padding:calc(16px + var(--sa-t)) 0 14px}
+header.top .row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;justify-content:space-between}
+header.top svg{width:120px;height:auto;display:block;margin-bottom:10px}
+h1{margin:0;font-size:22px;font-weight:650;letter-spacing:-.01em}
+.sub{margin:2px 0 0;color:#CFC9BC;font-size:14px}
+.lado{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.quien{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#CFC9BC}
+.quien input{background:#2A2A27;border:1px solid #4A4944;color:var(--papel);border-radius:8px;padding:9px 10px;font-size:16px;width:220px}
+.quien input:focus{outline:2px solid var(--naranja);outline-offset:1px}
+.estado{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border-radius:20px;border:1px solid #4A4944;background:#2A2A27;color:var(--papel);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.estado i{width:9px;height:9px;border-radius:50%;background:#8A857B;flex:none}
+.estado.ok i{background:#5FBF8A}.estado.pend i{background:var(--naranja)}.estado.err i{background:#F26B6B}
+.estado.gira i{animation:lat 1s infinite}
+@keyframes lat{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.estado.gira i{animation:none}}
+nav.tabs{background:var(--arena);border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:5}
+nav.tabs .wrap{display:flex;overflow-x:auto;scrollbar-width:none;padding-left:calc(8px + var(--sa-l));padding-right:calc(8px + var(--sa-r))}
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:13px 12px 10px;font:inherit;font-size:15px;color:var(--piedra);cursor:pointer;white-space:nowrap;min-height:48px}
+nav.tabs button[aria-selected="true"]{color:var(--grafito);border-bottom-color:var(--naranja);font-weight:600}
+nav.tabs button .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:5px;border-radius:10px;background:var(--papel);font-size:12px;color:var(--piedra);text-align:center}
+main{padding:16px 0 calc(110px + var(--sa-b))}
+.banner{background:#FFF3E8;border:1px solid #F0C9A8;color:#6A3412;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.banner.ok{background:#E9F3EE;border-color:#B9D6C8;color:#1F4A36}
+.banner.err{background:#FBECEC;border-color:#E9BDBD;color:#7A1A1A}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar input[type=search]{flex:1 1 220px;padding:11px 12px;border:1px solid var(--borde);border-radius:10px;font-size:16px;background:var(--blanco);min-height:46px}
+button.btn{font:inherit;font-size:15px;padding:11px 16px;border-radius:10px;border:1px solid var(--borde);background:var(--blanco);color:var(--grafito);cursor:pointer;min-height:44px}
+button.btn:hover{background:var(--arena)}
+button.btn.pri{background:var(--naranja-txt);border-color:var(--naranja-txt);color:#fff;font-weight:600}
+button.btn.pri:hover{background:#9A3A15}
+button.btn.peligro{color:var(--rojo);border-color:#E3B8B8}
+button.btn.chico{padding:7px 12px;min-height:40px;font-size:14px}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.item .cuerpo:focus-visible{outline:2px solid var(--naranja);outline-offset:2px}
+.fab{position:fixed;right:calc(16px + var(--sa-r));bottom:calc(18px + var(--sa-b));z-index:6;border-radius:28px!important;padding:14px 20px!important;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:16px!important}
+.lista{display:grid;gap:10px}
+.item{background:var(--blanco);border:1px solid var(--borde);border-radius:12px;display:flex;gap:4px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 10px 6px 4px}
+.item .cuerpo{flex:1 1 240px;padding:8px 10px;border-radius:9px;cursor:pointer;background:none;border:0;text-align:left;font:inherit;color:inherit}
+.item .t{font-weight:600;overflow-wrap:anywhere}
+.item .s{color:var(--piedra);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.item .p{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;color:var(--naranja-txt);background:#FFF3E8;border-radius:8px;padding:1px 7px;vertical-align:1px}
+.item .acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:4px 0 4px 6px}
+.vacio{padding:34px 18px;text-align:center;color:var(--piedra);background:var(--blanco);border:1px dashed var(--borde);border-radius:12px}
+.vacio b{display:block;color:var(--grafito);margin-bottom:4px}
+/* editor */
+.overlay{position:fixed;inset:0;background:rgba(28,28,26,.5);z-index:20;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:20px 12px;overscroll-behavior:contain}
+.hoja{background:var(--papel);border-radius:14px;width:100%;max-width:760px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.hoja header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--borde);position:sticky;top:0;background:var(--papel);border-radius:14px 14px 0 0;z-index:2}
+.hoja h2{margin:0;font-size:18px}
+.hoja form{padding:6px 18px 0}
+.sec{margin:18px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--naranja-txt);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.campo{display:flex;flex-direction:column;gap:4px}
+.campo.full{grid-column:1/-1}
+.campo label{font-size:13px;color:var(--piedra)}
+.campo input,.campo select,.campo textarea{font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--borde);border-radius:9px;background:var(--blanco);color:var(--grafito);width:100%;min-height:46px}
+.campo input[type=date]{-webkit-appearance:none;appearance:none}
+.campo textarea{min-height:84px;resize:vertical}
+.campo .ayuda{font-size:12px;color:var(--piedra)}
+.campo .error{font-size:13px;color:var(--rojo)}
+.campo.mal input{border-color:var(--rojo)}
+.pie{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--papel);margin:20px -18px 0;padding:12px 18px calc(12px + var(--sa-b));border-top:1px solid var(--borde);border-radius:0 0 14px 14px}
+/* paneles */
+.panel{background:var(--blanco);border:1px solid var(--borde);border-radius:12px;padding:16px;margin-bottom:14px}
+.panel h3{margin:0 0 4px;font-size:17px}
+.panel p{margin:4px 0 12px;color:var(--piedra);font-size:14px}
+.panel form{display:grid;gap:12px;max-width:420px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:8px 0 14px}
+.datos dt{color:var(--piedra)}.datos dd{margin:0;overflow-wrap:anywhere}
+textarea.volcado{width:100%;min-height:180px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--borde);border-radius:9px;padding:10px;background:var(--papel)}
+.msg{margin-top:10px;font-size:14px;color:var(--verde);min-height:20px}
+.msg.err{color:var(--rojo)}
+a{color:var(--naranja-txt)}
+@media (min-width:621px){.fab{position:static;box-shadow:none;border-radius:10px!important;padding:11px 16px!important;font-size:15px!important}}
+@media (max-width:620px){
+  header.top{padding-top:calc(12px + var(--sa-t));padding-bottom:12px}
+  header.top svg{width:96px;margin-bottom:6px}
+  h1{font-size:19px}
+  .sub{font-size:13px}
+  .lado{width:100%}
+  .quien{flex:1 1 160px}
+  .quien input{width:100%}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .overlay{padding:0}
+  .hoja{border-radius:0;min-height:100%;min-height:100dvh;max-width:none}
+  .hoja header{border-radius:0;padding-top:calc(12px + var(--sa-t))}
+  .hoja form{flex:1}
+  .pie{border-radius:0}
+  .pie .btn{flex:1}
+  .item .acc{width:100%;padding:0 6px 6px}
+  .item .acc .btn{flex:1}
+  .bar input[type=search]{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap row">
+    <div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -95.3046875 523.26796875 109.3046875" role="img" aria-label="Benadi Company"><rect x="0" y="-56" width="22" height="56" rx="11" fill="#F7F5F0"/><rect x="36" y="-87" width="22" height="87" rx="11" fill="#E8622A"/><rect x="72" y="-72" width="22" height="72" rx="11" fill="#F7F5F0"/><path transform="translate(134 0)" d="M44.1796875 1.11328125C59.296875 1.11328125 70.83984375 -10.83984375 70.83984375 -32.63671875C70.83984375 -55.01953125 58.828125 -66.328125 44.296875 -66.328125C33.1640625 -66.328125 28.0078125 -59.70703125 25.60546875 -54.4921875H25.078125V-87.3046875H7.5V0.0H24.78515625V-10.48828125H25.60546875C28.06640625 -5.21484375 33.45703125 1.11328125 44.1796875 1.11328125ZM38.7890625 -13.0078125C29.82421875 -13.0078125 24.66796875 -20.859375 24.66796875 -32.6953125C24.66796875 -44.58984375 29.765625 -52.265625 38.7890625 -52.265625C47.98828125 -52.265625 52.8515625 -44.1796875 52.8515625 -32.6953125C52.8515625 -21.15234375 47.9296875 -13.0078125 38.7890625 -13.0078125Z M110.334375 1.2890625C125.56875 1.2890625 135.9984375 -5.80078125 139.22109375 -16.69921875L123.28359375 -19.6875C121.40859375 -14.6484375 116.7796875 -11.953125 110.62734375 -11.953125C101.7796875 -11.953125 95.803125 -17.4609375 95.39296875 -28.18359375H140.2171875V-33.10546875C140.2171875 -55.48828125 126.56484375 -66.328125 109.45546875 -66.328125C90.2953125 -66.328125 77.990625 -52.6171875 77.990625 -32.40234375C77.990625 -11.71875 90.2953125 1.2890625 110.334375 1.2890625ZM95.51015625 -39.19921875C96.21328125 -47.28515625 101.25234375 -53.0859375 109.63125 -53.0859375C117.77578125 -53.0859375 122.4046875 -47.75390625 123.28359375 -39.19921875Z M167.40703125 -37.91015625C167.40703125 -46.58203125 172.621875 -51.62109375 180.121875 -51.62109375C187.5046875 -51.62109375 191.9578125 -46.7578125 191.9578125 -38.61328125V0.0H209.5359375V-41.66015625C209.5359375 -57.01171875 200.6296875 -66.328125 187.0359375 -66.328125C176.9578125 -66.328125 170.33671875 -61.11328125 166.6453125 -51.97265625L166.4109375 -65.5078125H149.82890625V0.0H167.40703125Z M240.41718749999998 1.2890625C250.08515624999998 1.2890625 256.41328124999995 -2.98828125 259.57734374999995 -9.08203125H260.16328124999995V0.0H276.80390624999995V-44.12109375C276.80390624999995 -60.0 263.09296874999995 -66.328125 249.03046874999998 -66.328125C234.38203124999998 -66.328125 223.83515624999998 -59.82421875 220.49531249999998 -48.45703125L236.60859374999998 -45.76171875C238.01484374999998 -49.98046875 242.17499999999998 -53.3203125 248.97187499999998 -53.3203125C255.53437499999998 -53.3203125 259.22578124999995 -50.15625 259.22578124999995 -44.58984375V-44.296875C259.22578124999995 -40.01953125 254.59687499999998 -39.55078125 243.34687499999998 -38.4375C230.45624999999998 -37.20703125 218.62031249999998 -32.98828125 218.62031249999998 -18.33984375C218.62031249999998 -5.390625 227.93671874999998 1.2890625 240.41718749999998 1.2890625ZM245.39765624999998 -11.07421875C239.59687499999998 -11.07421875 235.49531249999998 -13.7109375 235.49531249999998 -18.80859375C235.49531249999998 -24.08203125 239.83124999999998 -26.6015625 246.33515624999998 -27.5390625C250.20234374999998 -28.06640625 257.17499999999995 -29.00390625 259.34296874999995 -30.52734375V-23.4375C259.34296874999995 -16.5234375 253.60078124999998 -11.07421875 245.39765624999998 -11.07421875Z M313.36875 1.11328125C324.0328125 1.11328125 329.48203125 -5.21484375 331.884375 -10.48828125H332.76328125V0.0H350.0484375V-87.3046875H332.4703125V-54.4921875H331.884375C329.540625 -59.70703125 324.384375 -66.328125 313.2515625 -66.328125C298.7203125 -66.328125 286.65 -55.01953125 286.65 -32.63671875C286.65 -10.83984375 298.2515625 1.11328125 313.36875 1.11328125ZM318.759375 -13.0078125C309.61875 -13.0078125 304.696875 -21.15234375 304.696875 -32.6953125C304.696875 -44.1796875 309.5015625 -52.265625 318.759375 -52.265625C327.7828125 -52.265625 332.821875 -44.58984375 332.821875 -32.6953125C332.821875 -20.859375 327.72421875 -13.0078125 318.759375 -13.0078125Z M362.6484375 0.0H380.2265625V-65.5078125H362.6484375ZM371.4375 -74.0625C376.7109375 -74.0625 381.10546875 -78.046875 381.10546875 -83.0859375C381.10546875 -88.06640625 376.7109375 -92.109375 371.4375 -92.109375C366.10546875 -92.109375 361.76953125 -88.06640625 361.76953125 -83.0859375C361.76953125 -78.046875 366.10546875 -74.0625 371.4375 -74.0625Z" fill="#F7F5F0"/></svg>
+      <h1>Captura de datos</h1>
+      <p class="sub">Benadi Company · instalaciones y mantenimientos</p>
+    </div>
+    <div class="lado">
+      <div class="quien">
+        <label for="quien">¿Quién está capturando?</label>
+        <input id="quien" type="text" placeholder="Tu nombre" autocomplete="name">
+      </div>
+      <button id="estado" class="estado" type="button" aria-live="polite"><i></i><span>Sin conectar</span></button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Secciones"><div class="wrap" id="tabs" role="tablist"></div></nav>
+<main><div class="wrap" id="vista"></div></main>
+<div id="modal"></div>
+
+<script>
+"use strict";
+/* ============ Conexión a Supabase ============ */
+/* La clave publicable es pública por diseño: la seguridad está en RLS (solo correos en cap_usuarios). */
+var SB_URL="https://swexueccumtpjmemadtq.supabase.co";
+var SB_KEY="sb_publishable_FKUKxkLFSQTw_WTo9UBdYw_Mqmyf35X";
+var SB_REF="swexueccumtpjmemadtq";
+
+/* ============ Definición de datos ============ */
+var LIST = {
+  tipoVehiculo:["Volqueta","Camión","Tractocamión","Camión grúa","Mezclador","Otro"],
+  tipoComponente:["Guinche","Toma de fuerza","Mando","Bomba","Cilindro","Válvula","Otro"],
+  accion:["Cambio","Mejora","Inspección","Otro"],
+  servicio:["Lavado hidráulico","Disposición de aceite usado","Otro"],
+  bomba:["Pistón","Engranajes","No sé"]
+};
+
+function labelCliente(r){return r.nombre_empresa||r.nit||"(cliente sin nombre)";}
+function labelVehiculo(r){
+  var d=[r.tipo_vehiculo,r.marca,r.modelo].filter(Boolean).join(" ");
+  return (r.placa||"sin placa")+(d?" · "+d:"");
+}
+
+var ENT=[
+{k:"clientes",plural:"Clientes",sing:"cliente",
+ title:labelCliente,
+ sub:function(r){return [r.nit&&("NIT "+r.nit),r.ciudad,r.responsable_mtto_nombre&&("Mtto: "+r.responsable_mtto_nombre)].filter(Boolean).join(" · ");},
+ fields:[
+  {sec:"Empresa"},
+  {k:"nombre_empresa",l:"Nombre de la empresa"},
+  {k:"nit",l:"NIT"},
+  {k:"correo",l:"Correo",m:"email"},
+  {k:"direccion",l:"Dirección"},
+  {k:"ciudad",l:"Ciudad"},
+  {k:"actividad_economica",l:"Actividad de la empresa"},
+  {k:"normas_requeridas",l:"Normas requeridas",t:"textarea",full:true},
+  {sec:"Responsable de mantenimiento"},
+  {k:"responsable_mtto_nombre",l:"Nombre"},
+  {k:"responsable_mtto_telefono",l:"Teléfono",m:"tel"},
+  {k:"responsable_mtto_correo",l:"Correo",m:"email"},
+  {sec:"Otros"},
+  {k:"notas",l:"Notas",t:"textarea",full:true}
+ ]},
+{k:"vehiculos",plural:"Vehículos",sing:"vehículo",
+ title:labelVehiculo,
+ sub:function(r,db){return [r.cliente_id&&labelOf(db,"clientes",r.cliente_id),r.anio&&("Año "+r.anio),r.km_actual!=null&&r.km_actual!==""&&(r.km_actual+" km")].filter(Boolean).join(" · ");},
+ fields:[
+  {sec:"Vehículo"},
+  {k:"cliente_id",l:"Cliente (empresa)",t:"ref",ref:"clientes"},
+  {k:"tipo_vehiculo",l:"Tipo de vehículo",t:"list",opts:LIST.tipoVehiculo},
+  {k:"marca",l:"Marca"},
+  {k:"placa",l:"Placa"},
+  {k:"modelo",l:"Modelo"},
+  {k:"vin_serie",l:"VIN / serie"},
+  {k:"anio",l:"Año",t:"number"},
+  {k:"uso_vehiculo",l:"Uso del vehículo",ph:"Ej.: cantera, obra, carretera"},
+  {sec:"Sistema"},
+  {k:"ref_caja_cambios",l:"Referencia de la caja de cambios"},
+  {k:"tipo_bomba",l:"Tipo de bomba hidráulica",t:"select",opts:LIST.bomba},
+  {k:"ref_bomba_hidraulica",l:"Referencia de la bomba hidráulica"},
+  {k:"ref_toma_fuerza",l:"Referencia de la toma de fuerza (PTO)"},
+  {sec:"Uso y lecturas"},
+  {k:"km_actual",l:"Kilometraje actual",t:"number"},
+  {k:"km_fecha_lectura",l:"Fecha de esa lectura",t:"date"},
+  {k:"horas_semana_estimadas",l:"Horas de trabajo estimadas por semana",t:"number"},
+  {k:"horometro",l:"Horómetro (solo si tiene)",t:"number",ayuda:"Casi ningún vehículo lo tiene; déjalo vacío."},
+  {sec:"Operador"},
+  {k:"operador_nombre",l:"Nombre del operador"},
+  {k:"operador_telefono",l:"Teléfono del operador",m:"tel"},
+  {k:"notas",l:"Notas",t:"textarea",full:true}
+ ]},
+{k:"instalaciones",plural:"Instalaciones",sing:"instalación",
+ title:function(r,db){return (r.vehiculo_id?labelOf(db,"vehiculos",r.vehiculo_id):"(sin vehículo)")+(r.fecha_instalacion?" · "+r.fecha_instalacion:"");},
+ sub:function(r){return [r.lugar_instalacion,r.instalador&&("Instaló: "+r.instalador)].filter(Boolean).join(" · ");},
+ fields:[
+  {sec:"Instalación"},
+  {k:"vehiculo_id",l:"Vehículo",t:"ref",ref:"vehiculos",full:true},
+  {k:"fecha_instalacion",l:"Fecha de instalación",t:"date"},
+  {k:"lugar_instalacion",l:"Lugar de instalación"},
+  {k:"instalador",l:"Quién instaló"},
+  {k:"km_en_instalacion",l:"Kilometraje al instalar",t:"number"},
+  {k:"horas_semana_estimadas",l:"Horas de trabajo estimadas por semana",t:"number"},
+  {k:"factura",l:"Número de factura"},
+  {k:"notas",l:"Notas",t:"textarea",full:true}
+ ]},
+{k:"componentes",plural:"Componentes",sing:"componente",
+ title:function(r,db){return (r.tipo_componente||"Componente")+(r.referencia?" "+r.referencia:"");},
+ sub:function(r,db){return [r.vehiculo_id&&labelOf(db,"vehiculos",r.vehiculo_id),r.serie&&("Serie "+r.serie),r.garantia_hasta&&("Garantía hasta "+r.garantia_hasta)].filter(Boolean).join(" · ");},
+ fields:[
+  {sec:"Componente instalado"},
+  {k:"vehiculo_id",l:"Vehículo",t:"ref",ref:"vehiculos"},
+  {k:"instalacion_id",l:"Instalación",t:"ref",ref:"instalaciones"},
+  {k:"tipo_componente",l:"Tipo de componente",t:"list",opts:LIST.tipoComponente},
+  {k:"marca",l:"Marca"},
+  {k:"referencia",l:"Referencia"},
+  {k:"serie",l:"Serie"},
+  {k:"factura",l:"Factura de compra"},
+  {k:"garantia_hasta",l:"Garantía hasta",t:"date"},
+  {sec:"Aceite / fluido"},
+  {k:"fluido_tipo",l:"Tipo de aceite"},
+  {k:"fluido_viscosidad",l:"Viscosidad"},
+  {k:"fluido_volumen_l",l:"Volumen (litros)",t:"number"},
+  {k:"notas",l:"Notas",t:"textarea",full:true}
+ ]},
+{k:"mantenimientos",plural:"Mantenimientos",sing:"mantenimiento",
+ title:function(r,db){return (r.vehiculo_id?labelOf(db,"vehiculos",r.vehiculo_id):"(sin vehículo)")+(r.fecha?" · "+r.fecha:"");},
+ sub:function(r){return [r.tipo,r.tarea,r.km_lectura!=null&&r.km_lectura!==""&&(r.km_lectura+" km")].filter(Boolean).join(" · ");},
+ fields:[
+  {sec:"Mantenimiento realizado"},
+  {k:"vehiculo_id",l:"Vehículo",t:"ref",ref:"vehiculos",full:true},
+  {k:"fecha",l:"Fecha",t:"date"},
+  {k:"tipo",l:"Tipo",t:"select",opts:LIST.accion},
+  {k:"tarea",l:"Tarea realizada"},
+  {k:"sistema_componente",l:"Sistema o componente"},
+  {k:"tecnico",l:"Técnico"},
+  {sec:"Lecturas"},
+  {k:"km_lectura",l:"Kilometraje en la visita",t:"number"},
+  {k:"horometro_lectura",l:"Horómetro (opcional)",t:"number"},
+  {sec:"Próximo mantenimiento"},
+  {k:"proximo_km",l:"Próximo a los (km)",t:"number"},
+  {k:"proximo_fecha",l:"Próxima fecha",t:"date"},
+  {sec:"Costo"},
+  {k:"costo_cop",l:"Costo (COP)",t:"number"},
+  {k:"factura",l:"Número de factura"},
+  {k:"notas",l:"Notas",t:"textarea",full:true}
+ ]},
+{k:"planes",plural:"Plan de mantenimiento",sing:"tarea del plan",
+ title:function(r){return (r.sistema_componente||"Tarea")+(r.accion?" · "+r.accion:"");},
+ sub:function(r){
+   var c=[r.cada_km!=null&&r.cada_km!==""&&("cada "+r.cada_km+" km"),r.cada_horas!=null&&r.cada_horas!==""&&("cada "+r.cada_horas+" h"),r.cada_dias!=null&&r.cada_dias!==""&&("cada "+r.cada_dias+" días")].filter(Boolean).join(" / ");
+   return [r.aplica_a_tipo_vehiculo,c].filter(Boolean).join(" · ");},
+ fields:[
+  {sec:"Tarea del programa de mantenimiento"},
+  {k:"aplica_a_tipo_vehiculo",l:"Aplica a (tipo de vehículo)",t:"list",opts:LIST.tipoVehiculo},
+  {k:"vehiculo_id",l:"O a un vehículo específico",t:"ref",ref:"vehiculos"},
+  {k:"sistema_componente",l:"Sistema o componente"},
+  {k:"accion",l:"Acción",t:"select",opts:LIST.accion},
+  {sec:"Cada cuánto (llena lo que conozcas)"},
+  {k:"cada_km",l:"Cada (km)",t:"number"},
+  {k:"cada_horas",l:"Cada (horas)",t:"number"},
+  {k:"cada_dias",l:"Cada (días)",t:"number"},
+  {k:"fuente",l:"De dónde sale el dato",ph:"Manual del fabricante, experiencia…"},
+  {k:"observaciones",l:"Observaciones",t:"textarea",full:true}
+ ]},
+{k:"servicios",plural:"Servicios",sing:"servicio",
+ title:function(r,db){return (r.tipo_servicio||"Servicio")+(r.vehiculo_id?" · "+labelOf(db,"vehiculos",r.vehiculo_id):"");},
+ sub:function(r){return [r.fecha,r.volumen_aceite_l!=null&&r.volumen_aceite_l!==""&&(r.volumen_aceite_l+" L"),r.gestor_disposicion].filter(Boolean).join(" · ");},
+ fields:[
+  {sec:"Lavado hidráulico / disposición de aceite usado"},
+  {k:"vehiculo_id",l:"Vehículo",t:"ref",ref:"vehiculos",full:true},
+  {k:"tipo_servicio",l:"Tipo de servicio",t:"list",opts:LIST.servicio},
+  {k:"fecha",l:"Fecha",t:"date"},
+  {k:"volumen_aceite_l",l:"Volumen de aceite (litros)",t:"number"},
+  {k:"gestor_disposicion",l:"Quién se llevó el aceite usado"},
+  {k:"certificado_numero",l:"Número de certificado"},
+  {k:"costo_cop",l:"Costo (COP)",t:"number"},
+  {k:"notas",l:"Notas",t:"textarea",full:true}
+ ]}
+];
+var ENTBY={};ENT.forEach(function(e){ENTBY[e.k]=e;});
+
+/* ============ Estado y almacenamiento ============ */
+var KEY="benadi_captura_v1", KEY_SES="benadi_sesion_v1";
+var db={meta:{capturado_por:"",ultima_exportacion:null,cursores:{},ultima_sync:null},tablas:{}};
+var storageOk=true;
+ENT.forEach(function(e){db.tablas[e.k]=[];});
+var UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var FECHA_RE=/^\d{4}-\d{2}-\d{2}$/;
+
+function uid(){
+  if(window.crypto&&crypto.randomUUID){return crypto.randomUUID();}
+  var b=new Uint8Array(16);
+  if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(b);}else{for(var i=0;i<16;i++){b[i]=Math.floor(Math.random()*256);}}
+  b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+  var h=Array.prototype.map.call(b,function(x){return (x<16?"0":"")+x.toString(16);}).join("");
+  return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+function now(){return new Date().toISOString();}
+function campoNotas(e){var f=e.fields.filter(function(x){return x.k==="notas"||x.k==="observaciones";})[0];return f?f.k:"notas";}
+
+/* Deja cada registro listo para la base: ids uuid, números como número y fechas AAAA-MM-DD.
+   Lo que no encaja no se pierde: se pasa a las notas. */
+function normalizar(){
+  var mapa={};
+  ENT.forEach(function(e){db.tablas[e.k].forEach(function(r){
+    if(!r.id||!UUID_RE.test(r.id)){var n=uid();if(r.id){mapa[r.id]=n;}r.id=n;r._pend=true;}
+  });});
+  ENT.forEach(function(e){
+    var nk=campoNotas(e);
+    db.tablas[e.k].forEach(function(r){
+      var extra=[];
+      e.fields.forEach(function(f){
+        if(!f.k){return;}
+        var v=r[f.k];
+        if(v===undefined||v===null||v===""){r[f.k]=null;return;}
+        if(f.t==="ref"){
+          if(mapa[v]){r[f.k]=mapa[v];r._pend=true;}
+          else if(!UUID_RE.test(String(v))){r[f.k]=null;r._pend=true;}
+        }else if(f.t==="number"&&typeof v!=="number"){
+          var n=Number(String(v).replace(/\s/g,"").replace(",","."));
+          if(isFinite(n)){r[f.k]=n;}else{extra.push(f.l+": "+v);r[f.k]=null;}
+          r._pend=true;
+        }else if(f.t==="date"&&!FECHA_RE.test(String(v))){extra.push(f.l+": "+v);r[f.k]=null;r._pend=true;}
+      });
+      if(extra.length){r[nk]=(r[nk]?r[nk]+"\n":"")+extra.join("\n");}
+      if(!r.creado_en){r.creado_en=now();}
+      if(!r.actualizado_en){r.actualizado_en=r.creado_en;}
+    });
+  });
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var o=JSON.parse(raw);
+      if(o&&o.tablas){
+        ENT.forEach(function(e){db.tablas[e.k]=Array.isArray(o.tablas[e.k])?o.tablas[e.k]:[];});
+        db.meta=Object.assign(db.meta,o.meta||{});
+        if(!db.meta.cursores){db.meta.cursores={};}
+      }
+    }
+  }catch(err){storageOk=false;}
+  normalizar();
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true;}catch(err){storageOk=false;}
+}
+function vivos(k){return db.tablas[k].filter(function(r){return !r.eliminado_en;});}
+function pendientes(){var n=0;ENT.forEach(function(e){db.tablas[e.k].forEach(function(r){if(r._pend!==false){n++;}});});return n;}
+function labelOf(d,entKey,id){
+  var r=(d.tablas[entKey]||[]).filter(function(x){return x.id===id;})[0];
+  if(!r||r.eliminado_en){return "(registro eliminado)";}
+  return ENTBY[entKey].title(r,d);
+}
+function total(){var n=0;ENT.forEach(function(e){n+=vivos(e.k).length;});return n;}
+function marcar(r){r.actualizado_en=now();r._pend=true;}
+
+/* ============ Sesión y API ============ */
+var ses=null;
+try{ses=JSON.parse(localStorage.getItem(KEY_SES)||"null");}catch(err){ses=null;}
+function guardarSes(){try{if(ses){localStorage.setItem(KEY_SES,JSON.stringify(ses));}else{localStorage.removeItem(KEY_SES);}}catch(err){}}
+function tomarSes(j){
+  ses={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+((j.expires_in||3600)*1000),email:(j.user&&j.user.email)||(ses&&ses.email)||"",autorizado:ses?ses.autorizado:null};
+  guardarSes();
+}
+function authPost(path,body){
+  return fetch(SB_URL+"/auth/v1/"+path,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var e=new Error(j.error_description||j.msg||j.message||("Error "+r.status));e.status=r.status;e.code=j.error_code||j.error;throw e;}return j;});});
+}
+function entrar(email,pass){
+  return authPost("token?grant_type=password",{email:email,password:pass}).then(function(j){tomarSes(j);return verificarPermiso();});
+}
+var refrescando=null;
+function refrescar(){
+  if(!ses){return Promise.reject(new Error("sin sesión"));}
+  if(!refrescando){
+    refrescando=authPost("token?grant_type=refresh_token",{refresh_token:ses.refresh_token}).then(function(j){tomarSes(j);})
+      .catch(function(e){if(e.status===400||e.status===401||e.status===403){ses=null;guardarSes();e.sesionVencida=true;}throw e;})
+      .finally(function(){refrescando=null;});
+  }
+  return refrescando;
+}
+function token(){
+  if(!ses){return Promise.reject(Object.assign(new Error("sin sesión"),{sinSesion:true}));}
+  if(Date.now()>ses.expires_at-60000){return refrescar().then(function(){return ses.access_token;});}
+  return Promise.resolve(ses.access_token);
+}
+function api(path,opts,reintento){
+  opts=opts||{};
+  return token().then(function(t){
+    var h={"apikey":SB_KEY,"Authorization":"Bearer "+t,"Content-Type":"application/json"};
+    Object.keys(opts.headers||{}).forEach(function(k){h[k]=opts.headers[k];});
+    return fetch(SB_URL+"/rest/v1/"+path,{method:opts.method||"GET",headers:h,body:opts.body});
+  }).then(function(r){
+    if(r.status===401&&!reintento){return refrescar().then(function(){return api(path,opts,true);});}
+    return r.text().then(function(txt){
+      var j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
+      if(!r.ok){var er=new Error((j&&(j.message||j.hint))||("Error "+r.status));er.status=r.status;er.code=j&&j.code;throw er;}
+      return j;
+    });
+  });
+}
+function verificarPermiso(){
+  return api("rpc/cap_autorizado",{method:"POST",body:"{}"}).then(function(ok){ses.autorizado=ok===true;guardarSes();return ses.autorizado;});
+}
+function salir(){
+  var t=ses&&ses.access_token;
+  ses=null;guardarSes();
+  if(t){fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+t}}).catch(function(){});}
+}
+
+/* ============ Sincronización ============ */
+var sync={corriendo:false,error:null,otraVez:false};
+function filaServidor(e,r){
+  var o={id:r.id};
+  e.fields.forEach(function(f){if(f.k){o[f.k]=r[f.k]===undefined?null:r[f.k];}});
+  o.capturado_por=r.capturado_por||null;
+  o.creado_en=r.creado_en;o.actualizado_en=r.actualizado_en;o.eliminado_en=r.eliminado_en||null;
+  return o;
+}
+function quitarLocal(e,id){db.tablas[e.k]=db.tablas[e.k].filter(function(x){return x.id!==id;});}
+function subirTabla(e){
+  var pend=db.tablas[e.k].filter(function(r){return r._pend!==false;});
+  if(!pend.length){return Promise.resolve([]);}
+  var fallos=[];
+  function hecho(lote){
+    var ids={};lote.forEach(function(r){ids[r.id]=r.actualizado_en;});
+    db.tablas[e.k].forEach(function(r){if(ids[r.id]===r.actualizado_en){r._pend=false;r._srv=true;}});
+    db.tablas[e.k]=db.tablas[e.k].filter(function(r){return !(r.eliminado_en&&r._pend===false);});
+  }
+  function enviar(lote){
+    return api("cap_"+e.k+"?on_conflict=id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(lote.map(function(r){return filaServidor(e,r);}))});
+  }
+  var copia=pend.map(function(r){return {id:r.id,actualizado_en:r.actualizado_en};});
+  return enviar(pend).then(function(){hecho(copia);return fallos;}).catch(function(err){
+    if(err.status===401||err.status===403||err.sinSesion||err.sesionVencida||pend.length===1){
+      if(pend.length===1&&!(err.status===401||err.sinSesion||err.sesionVencida)){fallos.push({e:e,r:pend[0],err:err});return fallos;}
+      throw err;
+    }
+    /* Uno por uno para encontrar el registro que falla sin frenar los demás. */
+    return pend.reduce(function(p,r){
+      return p.then(function(){
+        var c=[{id:r.id,actualizado_en:r.actualizado_en}];
+        return enviar([r]).then(function(){hecho(c);}).catch(function(er){fallos.push({e:e,r:r,err:er});});
+      });
+    },Promise.resolve()).then(function(){return fallos;});
+  });
+}
+function bajarTabla(e){
+  var cur=db.meta.cursores[e.k]||"1970-01-01T00:00:00Z";
+  var desde=new Date(new Date(cur.replace(/(\.\d{3})\d+/,"$1")).getTime()-5*60000).toISOString();
+  var maximo=cur;
+  function pagina(d){
+    var q="cap_"+e.k+"?select=*&sincronizado_en=gte."+encodeURIComponent(d)+"&order=sincronizado_en.asc,id.asc&limit=1000";
+    return api(q).then(function(rows){
+      rows=rows||[];
+      rows.forEach(function(s){
+        if(s.sincronizado_en>maximo){maximo=s.sincronizado_en;}
+        var i=-1;db.tablas[e.k].forEach(function(x,ix){if(x.id===s.id){i=ix;}});
+        if(i>=0&&db.tablas[e.k][i]._pend!==false){return;}
+        if(s.eliminado_en){if(i>=0){quitarLocal(e,s.id);}return;}
+        s._pend=false;s._srv=true;
+        if(i>=0){db.tablas[e.k][i]=s;}else{db.tablas[e.k].push(s);}
+      });
+      if(rows.length===1000){return pagina(rows[rows.length-1].sincronizado_en);}
+    });
+  }
+  return pagina(desde).then(function(){db.meta.cursores[e.k]=maximo;});
+}
+function sincronizar(){
+  if(!ses){pintarEstado();return Promise.resolve();}
+  if(!navigator.onLine){pintarEstado();return Promise.resolve();}
+  if(sync.corriendo){sync.otraVez=true;return Promise.resolve();}
+  sync.corriendo=true;sync.error=null;pintarEstado();
+  var fallos=[];
+  var p=(ses.autorizado===true?Promise.resolve(true):verificarPermiso()).then(function(ok){
+    if(!ok){var e=new Error("no autorizado");e.noAutorizado=true;throw e;}
+    return ENT.reduce(function(pr,e){return pr.then(function(){return subirTabla(e).then(function(f){fallos=fallos.concat(f);});});},Promise.resolve());
+  }).then(function(){
+    return ENT.reduce(function(pr,e){return pr.then(function(){return bajarTabla(e);});},Promise.resolve());
+  }).then(function(){
+    db.meta.ultima_sync=now();
+    if(fallos.length){
+      var f=fallos[0];
+      sync.error=fallos.length+" registro(s) no se pudieron subir. Ej.: "+f.e.sing+" «"+f.e.title(f.r,db)+"»: "+f.err.message;
+    }
+  }).catch(function(err){
+    if(err.noAutorizado){sync.error="Tu usuario ("+(ses&&ses.email)+") no tiene permiso en la base. Pídele a Junior que lo agregue.";}
+    else if(err.sesionVencida||err.sinSesion){sync.error="La sesión venció. Vuelve a entrar en «Base de datos».";}
+    else if(err instanceof TypeError){sync.error="No se pudo conectar con la base. Se reintenta solo cuando haya internet.";}
+    else{sync.error=err.message||String(err);}
+  }).then(function(){
+    sync.corriendo=false;persist();
+    if(!document.getElementById("modal").firstChild){render();}else{renderTabs();pintarEstado();}
+    if(sync.otraVez){sync.otraVez=false;return sincronizar();}
+  });
+  return p;
+}
+var tSync=null;
+function pedirSync(ms){clearTimeout(tSync);tSync=setTimeout(sincronizar,ms==null?800:ms);}
+
+function hace(iso){
+  if(!iso){return "nunca";}
+  var s=Math.round((Date.now()-new Date(iso).getTime())/1000);
+  if(s<60){return "hace un momento";}
+  var m=Math.round(s/60);if(m<60){return "hace "+m+" min";}
+  var h=Math.round(m/60);if(h<24){return "hace "+h+" h";}
+  return new Date(iso).toLocaleDateString("es-CO");
+}
+function pintarEstado(){
+  var b=document.getElementById("estado");
+  var n=pendientes(),txt,cls="";
+  if(!ses){txt=n?"Sin conectar · "+n+" sin subir":"Sin conectar";cls=n?"pend":"";}
+  else if(sync.corriendo){txt="Sincronizando…";cls="pend gira";}
+  else if(sync.error){txt="Revisar conexión";cls="err";}
+  else if(!navigator.onLine){txt="Sin internet"+(n?" · "+n+" sin subir":"");cls=n?"pend":"";}
+  else if(n){txt=n+" sin subir";cls="pend";}
+  else{txt="Sincronizado";cls="ok";}
+  b.className="estado "+cls;
+  b.querySelector("span").textContent=txt;
+  b.title=ses?("Sesión: "+ses.email+" · última sincronización: "+hace(db.meta.ultima_sync)):"Toca para entrar a la base de datos";
+}
+
+/* ============ Utilidades de interfaz ============ */
+function el(tag,attrs,kids){
+  var n=document.createElement(tag);
+  if(attrs){Object.keys(attrs).forEach(function(a){
+    var v=attrs[a];
+    if(v===null||v===undefined||v===false){return;}
+    if(a==="class"){n.className=v;}
+    else if(a==="text"){n.textContent=v;}
+    else if(a.indexOf("on")===0){n.addEventListener(a.slice(2),v);}
+    else{n.setAttribute(a,v===true?"":v);}
+  });}
+  (kids||[]).forEach(function(k){if(k===null||k===undefined||k===false){return;}n.appendChild(typeof k==="string"?document.createTextNode(k):k);});
+  return n;
+}
+var tab="clientes",busca="";
+try{var t0=sessionStorage.getItem("benadi_tab");if(t0&&(ENTBY[t0]||t0==="base"||t0==="respaldo")){tab=t0;}}catch(err){}
+function irA(t){tab=t;busca="";try{sessionStorage.setItem("benadi_tab",t);}catch(err){}render();window.scrollTo(0,0);}
+
+function render(){
+  renderTabs();pintarEstado();
+  var v=document.getElementById("vista");
+  v.textContent="";
+  if(tab==="respaldo"){renderRespaldo(v);return;}
+  if(tab==="base"){renderBase(v);return;}
+  var e=ENTBY[tab];
+  if(!storageOk){v.appendChild(el("div",{class:"banner err",text:"Este navegador no permite guardar datos. Entra a la base de datos para que se suban, o exporta antes de cerrar."}));}
+  avisos(v);
+  var nuevo=el("button",{class:"btn pri fab",type:"button",text:"+ Nuevo "+e.sing,onclick:function(){abrirEditor(e,null);}});
+  var q=el("input",{type:"search",placeholder:"Buscar en "+e.plural.toLowerCase()+"…","aria-label":"Buscar",value:busca,enterkeyhint:"search"});
+  q.addEventListener("input",function(){busca=q.value;pintarLista(e,lista);});
+  v.appendChild(el("div",{class:"bar"},[q,nuevo]));
+  var lista=el("div",{class:"lista"});
+  v.appendChild(lista);
+  pintarLista(e,lista);
+}
+function avisos(v){
+  if(!ses){
+    var n=pendientes();
+    v.appendChild(el("div",{class:"banner"},[
+      el("span",{text:n?"Tienes "+n+" registro(s) solo en este celular. Entra a la base de datos para subirlos.":"Entra a la base de datos para guardar en línea y ver lo que capturan los demás."}),
+      el("button",{class:"btn chico",type:"button",text:"Entrar",onclick:function(){irA("base");}})]));
+    return;
+  }
+  if(sync.error){
+    v.appendChild(el("div",{class:"banner err"},[el("span",{text:sync.error}),
+      el("button",{class:"btn chico",type:"button",text:"Reintentar",onclick:function(){sincronizar();}})]));
+  }
+}
+function renderTabs(){
+  var t=document.getElementById("tabs");
+  t.textContent="";
+  var activo=null;
+  function b(k,kids){var x=el("button",{type:"button",role:"tab","aria-selected":tab===k?"true":"false",onclick:function(){irA(k);}},kids);if(tab===k){activo=x;}t.appendChild(x);}
+  ENT.forEach(function(e){b(e.k,[e.plural,el("span",{class:"n",text:String(vivos(e.k).length)})]);});
+  b("base",["Base de datos"]);
+  b("respaldo",["Exportar"]);
+  if(activo&&activo.scrollIntoView){try{activo.scrollIntoView({block:"nearest",inline:"center"});}catch(err){}}
+}
+function pintarLista(e,cont){
+  cont.textContent="";
+  var rows=vivos(e.k).sort(function(a,b){return (b.actualizado_en||"").localeCompare(a.actualizado_en||"");});
+  var q=busca.trim().toLowerCase();
+  if(q){rows=rows.filter(function(r){return JSON.stringify(r).toLowerCase().indexOf(q)>-1||e.title(r,db).toLowerCase().indexOf(q)>-1;});}
+  if(!rows.length){
+    cont.appendChild(el("div",{class:"vacio"},[el("b",{text:q?"Nada coincide con la búsqueda":"Aún no hay "+e.plural.toLowerCase()}),q?"Prueba con otra palabra.":"Pulsa «+ Nuevo "+e.sing+"» para agregar el primero."]));
+    return;
+  }
+  rows.forEach(function(r){
+    var acc=el("div",{class:"acc"});
+    function botones(){
+      acc.textContent="";
+      acc.appendChild(el("button",{class:"btn chico",type:"button",text:"Editar",onclick:function(){abrirEditor(e,r);}}));
+      acc.appendChild(el("button",{class:"btn chico",type:"button",text:"Duplicar",onclick:function(){
+        var c=JSON.parse(JSON.stringify(r));c.id=uid();c.creado_en=now();c.capturado_por=db.meta.capturado_por||"";
+        delete c._srv;delete c.usuario_email;delete c.editado_por_email;delete c.sincronizado_en;delete c.usuario_id;marcar(c);
+        db.tablas[e.k].push(c);persist();render();pedirSync();abrirEditor(e,c);}}));
+      acc.appendChild(el("button",{class:"btn chico peligro",type:"button",text:"Borrar",onclick:function(){
+        acc.textContent="";
+        acc.appendChild(el("span",{text:"¿Seguro?",style:"font-size:14px;align-self:center"}));
+        acc.appendChild(el("button",{class:"btn chico peligro",type:"button",text:"Sí, borrar",onclick:function(){
+          if(r._srv){r.eliminado_en=now();marcar(r);}else{quitarLocal(e,r.id);}
+          persist();render();pedirSync();}}));
+        acc.appendChild(el("button",{class:"btn chico",type:"button",text:"No",onclick:botones}));
+      }}));
+    }
+    botones();
+    var titulo=el("div",{class:"t"},[e.title(r,db),r._pend!==false?el("span",{class:"p",text:"sin subir"}):null]);
+    cont.appendChild(el("div",{class:"item"},[
+      el("button",{class:"cuerpo",type:"button","aria-label":"Abrir "+e.title(r,db),onclick:function(){abrirEditor(e,r);}},[titulo,el("div",{class:"s",text:e.sub(r,db)||"—"})]),
+      acc]));
+  });
+}
+
+/* ============ Editor ============ */
+function abrirEditor(e,rec){
+  var modal=document.getElementById("modal");
+  modal.textContent="";
+  var form=el("form",{novalidate:true});
+  var grid=null;
+  var inputs={};
+  e.fields.forEach(function(f){
+    if(f.sec){
+      form.appendChild(el("div",{class:"sec",text:f.sec}));
+      grid=el("div",{class:"grid"});
+      form.appendChild(grid);
+      return;
+    }
+    if(!grid){grid=el("div",{class:"grid"});form.appendChild(grid);}
+    var id="f_"+e.k+"_"+f.k;
+    var val=rec&&rec[f.k]!=null?rec[f.k]:"";
+    var inp;
+    if(f.t==="textarea"){inp=el("textarea",{id:id});inp.value=val;}
+    else if(f.t==="select"||f.t==="ref"){
+      inp=el("select",{id:id});
+      inp.appendChild(el("option",{value:"",text:f.t==="ref"?"— sin asignar —":"— elegir —"}));
+      var opts=f.t==="ref"?vivos(f.ref).map(function(r){return {v:r.id,l:ENTBY[f.ref].title(r,db)};}).sort(function(a,b){return a.l.localeCompare(b.l,"es");}):f.opts.map(function(o){return {v:o,l:o};});
+      if(f.t==="select"&&val&&f.opts.indexOf(val)<0){opts.push({v:val,l:val});}
+      if(f.t==="ref"&&val&&!opts.some(function(o){return o.v===val;})){opts.push({v:val,l:labelOf(db,f.ref,val)});}
+      opts.forEach(function(o){inp.appendChild(el("option",{value:o.v,text:o.l}));});
+      inp.value=val;
+    }else{
+      inp=el("input",{id:id,type:f.t==="date"?"date":f.m==="email"?"email":f.m==="tel"?"tel":"text"});
+      if(f.t==="number"){inp.setAttribute("inputmode","decimal");inp.setAttribute("enterkeyhint","next");}
+      if(f.m==="email"){inp.setAttribute("autocapitalize","none");inp.setAttribute("autocomplete","off");}
+      if(f.ph){inp.setAttribute("placeholder",f.ph);}
+      if(f.t==="list"){
+        var dl=el("datalist",{id:id+"_dl"});
+        f.opts.forEach(function(o){dl.appendChild(el("option",{value:o}));});
+        inp.setAttribute("list",id+"_dl");
+        grid.appendChild(dl);
+      }
+      inp.value=val;
+    }
+    var c=el("div",{class:"campo"+(f.full?" full":"")},[el("label",{for:id,text:f.l}),inp]);
+    if(f.t==="ref"&&!vivos(f.ref).length){c.appendChild(el("span",{class:"ayuda",text:"Aún no hay "+ENTBY[f.ref].plural.toLowerCase()+". Puedes dejarlo vacío y asignarlo después."}));}
+    if(f.ayuda){c.appendChild(el("span",{class:"ayuda",text:f.ayuda}));}
+    var err=el("span",{class:"error",role:"alert"});c.appendChild(err);
+    inputs[f.k]={el:inp,f:f,c:c,err:err};
+    grid.appendChild(c);
+  });
+  var cerrar=function(){modal.textContent="";document.body.style.overflow="";};
+  var guardar=function(ev){
+    if(ev){ev.preventDefault();}
+    var datos={},primero=null;
+    Object.keys(inputs).forEach(function(k){
+      var x=inputs[k],f=x.f,v=x.el.value.trim();
+      x.c.classList.remove("mal");x.err.textContent="";
+      if(v===""){datos[k]=null;return;}
+      if(f.t==="number"){
+        var n=Number(v.replace(/\s/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));
+        if(!isFinite(n)){x.c.classList.add("mal");x.err.textContent="Escribe solo el número (ej.: 125000).";if(!primero){primero=x.el;}return;}
+        datos[k]=n;
+      }else{datos[k]=v;}
+    });
+    if(primero){primero.focus();primero.scrollIntoView({block:"center"});return;}
+    var data=rec?rec:{id:uid(),creado_en:now()};
+    Object.keys(datos).forEach(function(k){data[k]=datos[k];});
+    data.capturado_por=db.meta.capturado_por||(rec&&rec.capturado_por)||"";
+    marcar(data);
+    if(!rec){db.tablas[e.k].push(data);}
+    persist();cerrar();render();pedirSync();
+  };
+  form.addEventListener("submit",guardar);
+  form.appendChild(el("div",{class:"pie"},[
+    el("button",{class:"btn",type:"button",text:"Cancelar",onclick:cerrar}),
+    el("button",{class:"btn pri",type:"submit",text:"Guardar"})]));
+  var hoja=el("div",{class:"hoja",role:"dialog","aria-modal":"true","aria-label":(rec?"Editar ":"Nuevo ")+e.sing},[
+    el("header",null,[el("h2",{text:(rec?"Editar ":"Nuevo ")+e.sing}),el("button",{class:"btn chico",type:"button",text:"Cerrar",onclick:cerrar})]),
+    form]);
+  var ov=el("div",{class:"overlay"},[hoja]);
+  ov.addEventListener("keydown",function(ev){if(ev.key==="Escape"){cerrar();}});
+  modal.appendChild(ov);
+  document.body.style.overflow="hidden";
+  if(window.matchMedia&&window.matchMedia("(min-width:621px)").matches){var first=form.querySelector("input,select,textarea");if(first){first.focus();}}
+  else{hoja.setAttribute("tabindex","-1");hoja.focus({preventScroll:true});}
+}
+
+/* ============ Base de datos (sesión) ============ */
+function renderBase(v){
+  var msg=el("div",{class:"msg",role:"status"});
+  function dec(t,err){msg.textContent=t;msg.className="msg"+(err?" err":"");}
+  if(!ses){
+    var email=el("input",{id:"b_email",type:"email",autocomplete:"username",autocapitalize:"none",inputmode:"email",required:true});
+    var pass=el("input",{id:"b_pass",type:"password",autocomplete:"current-password",required:true});
+    var btn=el("button",{class:"btn pri",type:"submit",text:"Entrar"});
+    var f=el("form",{novalidate:true},[
+      el("div",{class:"campo"},[el("label",{for:"b_email",text:"Correo"}),email]),
+      el("div",{class:"campo"},[el("label",{for:"b_pass",text:"Contraseña"}),pass]),
+      el("div",{class:"btns"},[btn])]);
+    f.addEventListener("submit",function(ev){
+      ev.preventDefault();
+      if(!email.value.trim()||!pass.value){dec("Escribe tu correo y tu contraseña.",true);return;}
+      btn.disabled=true;dec("Entrando…");
+      entrar(email.value.trim().toLowerCase(),pass.value).then(function(ok){
+        if(!db.meta.capturado_por){db.meta.capturado_por=ses.email.split("@")[0];document.getElementById("quien").value=db.meta.capturado_por;persist();}
+        if(!ok){dec("Entraste, pero tu correo todavía no tiene permiso en la base. Pídele a Junior que lo agregue.",true);render();return;}
+        return sincronizar();
+      }).catch(function(er){
+        btn.disabled=false;
+        if(er instanceof TypeError){dec("No hay conexión con la base. Revisa el internet.",true);}
+        else if(er.code==="invalid_credentials"||er.status===400){dec("Correo o contraseña incorrectos.",true);}
+        else if(er.code==="email_not_confirmed"){dec("Ese correo no está confirmado todavía.",true);}
+        else{dec(er.message,true);}
+      });
+    });
+    v.appendChild(el("div",{class:"panel"},[
+      el("h3",{text:"Entrar a la base de datos"}),
+      el("p",{text:"Con tu usuario, todo lo que captures se sube solo a la base de Benadi y ves lo que capturan los demás. Sin internet sigue funcionando: se sube cuando vuelva la señal."}),
+      f,msg]));
+    var n=pendientes();
+    if(n){v.appendChild(el("div",{class:"banner",text:"Hay "+n+" registro(s) guardados solo en este celular. Se suben al entrar."}));}
+    return;
+  }
+  var dl=el("dl",{class:"datos"},[
+    el("dt",{text:"Usuario"}),el("dd",{text:ses.email||"—"}),
+    el("dt",{text:"Permiso"}),el("dd",{text:ses.autorizado===true?"Autorizado":ses.autorizado===false?"Sin permiso (pídele a Junior que te agregue)":"Por verificar"}),
+    el("dt",{text:"Última sincronización"}),el("dd",{text:hace(db.meta.ultima_sync)}),
+    el("dt",{text:"Sin subir"}),el("dd",{text:String(pendientes())}),
+    el("dt",{text:"Internet"}),el("dd",{text:navigator.onLine?"Sí":"No"})]);
+  v.appendChild(el("div",{class:"panel"},[
+    el("h3",{text:"Conectado a la base de datos"}),dl,
+    el("div",{class:"btns"},[
+      el("button",{class:"btn pri",type:"button",text:sync.corriendo?"Sincronizando…":"Sincronizar ahora",disabled:sync.corriendo,onclick:function(){
+        if(ses.autorizado===false){ses.autorizado=null;}sincronizar();}}),
+      el("button",{class:"btn",type:"button",text:"Volver a bajar todo",onclick:function(){db.meta.cursores={};persist();sincronizar();}}),
+      el("button",{class:"btn peligro",type:"button",text:"Cerrar sesión",onclick:function(){
+        var n=pendientes();
+        if(n&&!this.dataset.conf){this.dataset.conf="1";this.textContent="Hay "+n+" sin subir. ¿Cerrar igual?";return;}
+        salir();render();}})]),
+    sync.error?el("div",{class:"msg err",text:sync.error}):msg]));
+  v.appendChild(el("div",{class:"panel"},[
+    el("h3",{text:"Extraer la información"}),
+    el("p",{text:"Los datos quedan en tablas cap_clientes, cap_vehiculos, cap_instalaciones, cap_componentes, cap_mantenimientos, cap_planes y cap_servicios. Las vistas cap_vehiculos_vista, cap_mantenimientos_vista y cap_componentes_vista ya traen la placa y el nombre del cliente. Desde Supabase se pueden descargar en CSV o consultar con SQL; desde aquí, en «Exportar»."}),
+    el("div",{class:"btns"},[
+      el("a",{href:"https://supabase.com/dashboard/project/"+SB_REF+"/editor",target:"_blank",rel:"noopener",class:"btn",text:"Abrir tablas en Supabase",style:"text-decoration:none;display:inline-flex;align-items:center;padding:11px 16px;border:1px solid var(--borde);border-radius:10px;color:var(--grafito);min-height:44px"}),
+      el("button",{class:"btn",type:"button",text:"Ir a Exportar",onclick:function(){irA("respaldo");}})])]));
+}
+
+/* ============ Exportar / importar ============ */
+function limpio(r){var o={};Object.keys(r).forEach(function(k){if(k.charAt(0)!=="_"){o[k]=r[k];}});return o;}
+function paquete(){
+  var t={};
+  ENT.forEach(function(e){t[e.k]=vivos(e.k).map(limpio);});
+  return {formato:"benadi-captura",version:1,exportado_en:now(),capturado_por:db.meta.capturado_por||"",tablas:t};
+}
+function fechaCorta(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function csvCelda(v){
+  if(v===null||v===undefined){return "";}
+  var s=String(v);
+  return /[",\n\r;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function columnas(e){
+  var cols=["id"];
+  e.fields.forEach(function(f){if(f.k){cols.push(f.k);if(f.t==="ref"){cols.push(f.k.replace(/_id$/,"")+"_etiqueta");}}});
+  cols.push("capturado_por","creado_en","actualizado_en");
+  return cols;
+}
+function filaPlana(e,r,cols){
+  return cols.map(function(c){
+    if(/_etiqueta$/.test(c)){
+      var fk=c.replace(/_etiqueta$/,"_id");var f=e.fields.filter(function(x){return x.k===fk;})[0];
+      return r[fk]&&f?labelOf(db,f.ref,r[fk]):"";
+    }
+    return r[c];
+  });
+}
+function csvDe(e){
+  var cols=columnas(e);
+  var lines=[cols.join(",")];
+  vivos(e.k).forEach(function(r){lines.push(filaPlana(e,r,cols).map(csvCelda).join(","));});
+  return "﻿"+lines.join("\r\n");
+}
+function guardarArchivo(nombre,data,mime){
+  var blob=data instanceof Blob?data:new Blob([data],{type:mime});
+  var p=(window.claude&&typeof window.claude.use==="function")?window.claude.use("downloads"):Promise.resolve(null);
+  return Promise.resolve(p).catch(function(){return null;}).then(function(d){
+    if(d&&typeof d.save==="function"){return d.save({filename:nombre,data:blob}).then(function(){return "ok";});}
+    var a=document.createElement("a");
+    var url=URL.createObjectURL(blob);
+    a.href=url;a.download=nombre;document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1500);
+    return "ok";
+  });
+}
+function marcarExportado(){db.meta.ultima_exportacion=now();persist();}
+
+function renderRespaldo(v){
+  var msg=el("div",{class:"msg",role:"status"});
+  function dec(texto,err){msg.textContent=texto;msg.className="msg"+(err?" err":"");}
+  function exportar(nombre,data,mime,okTxt){
+    guardarArchivo(nombre,data,mime).then(function(){marcarExportado();dec(okTxt);}).catch(function(er){
+      dec(er&&er.code==="declined"?"Cancelaste la descarga.":"No se pudo descargar aquí. Usa «Ver y copiar JSON» abajo.",true);});
+  }
+  var panel1=el("div",{class:"panel"},[
+    el("h3",{text:"Exportar todo"}),
+    el("p",{text:"Excel con una hoja por tabla, o un JSON con todo y sus relaciones. Incluye lo que ya bajó de la base a este celular."}),
+    el("div",{class:"btns"},[
+      el("button",{class:"btn pri",type:"button",text:"Excel con todas las hojas",onclick:function(){exportarExcel(exportar,dec);}}),
+      el("button",{class:"btn",type:"button",text:"Descargar todo (JSON)",onclick:function(){
+        exportar("benadi_captura_"+fechaCorta()+".json",JSON.stringify(paquete(),null,2),"application/json","Listo: archivo JSON generado ("+total()+" registros).");}})
+    ])]);
+  var csvBtns=ENT.map(function(e){
+    return el("button",{class:"btn chico",type:"button",text:e.plural+" ("+vivos(e.k).length+")",onclick:function(){
+      exportar("benadi_"+e.k+"_"+fechaCorta()+".csv",csvDe(e),"text/csv","Listo: CSV de "+e.plural.toLowerCase()+".");}});
+  });
+  var panel2=el("div",{class:"panel"},[
+    el("h3",{text:"Una tabla en CSV"}),
+    el("p",{text:"Para abrir en Excel o Google Sheets. Cada tabla se descarga por separado."}),
+    el("div",{class:"btns"},csvBtns)]);
+  var archivo=el("input",{type:"file",accept:".json,application/json","aria-label":"Archivo JSON a importar"});
+  archivo.addEventListener("change",function(){
+    var f=archivo.files&&archivo.files[0];if(!f){return;}
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var o=JSON.parse(rd.result);
+        if(!o||o.formato!=="benadi-captura"||!o.tablas){throw new Error("formato");}
+        var nuevos=0,actual=0;
+        ENT.forEach(function(e){
+          (o.tablas[e.k]||[]).forEach(function(r){
+            if(!r||!r.id){return;}
+            var i=-1;db.tablas[e.k].forEach(function(x,ix){if(x.id===r.id){i=ix;}});
+            r._pend=true;
+            if(i<0){db.tablas[e.k].push(r);nuevos++;}
+            else if((r.actualizado_en||"")>(db.tablas[e.k][i].actualizado_en||"")){r._srv=db.tablas[e.k][i]._srv;db.tablas[e.k][i]=r;actual++;}
+          });
+        });
+        normalizar();persist();renderTabs();pintarEstado();pedirSync(100);
+        dec("Importado: "+nuevos+" registros nuevos y "+actual+" actualizados."+(ses?" Se están subiendo a la base.":" Entra a la base de datos para subirlos."));
+      }catch(er){dec("Ese archivo no es una exportación válida de esta página.",true);}
+      archivo.value="";
+    };
+    rd.readAsText(f);
+  });
+  var panel3=el("div",{class:"panel"},[
+    el("h3",{text:"Importar un archivo JSON"}),
+    el("p",{text:"Sirve para subir a la base lo que alguien capturó con la versión anterior de esta página. Si un registro está en los dos, gana el más reciente. No borra nada."}),
+    archivo]);
+  var volc=el("textarea",{class:"volcado",readonly:true,"aria-label":"Datos en JSON",style:"display:none"});
+  var panel4=el("div",{class:"panel"},[
+    el("h3",{text:"Si la descarga no funciona"}),
+    el("p",{text:"Muestra los datos como texto para copiarlos y pegarlos en un mensaje o un archivo."}),
+    el("div",{class:"btns"},[
+      el("button",{class:"btn",type:"button",text:"Ver y copiar JSON",onclick:function(){
+        volc.style.display="block";volc.value=JSON.stringify(paquete(),null,2);volc.focus();volc.select();
+        try{navigator.clipboard.writeText(volc.value).then(function(){marcarExportado();dec("Copiado al portapapeles.");},function(){dec("Selecciona el texto y cópialo a mano.");});}catch(er){dec("Selecciona el texto y cópialo a mano.");}
+      }})]),
+    volc]);
+  var borrarBtn=el("button",{class:"btn peligro",type:"button",text:"Borrar la copia de este celular"});
+  var panel5=el("div",{class:"panel"},[
+    el("h3",{text:"Zona delicada"}),
+    el("p",{text:"Borra los datos guardados en este navegador. No toca la base de datos: al volver a sincronizar se bajan de nuevo. Lo que esté «sin subir» sí se pierde."}),
+    borrarBtn]);
+  borrarBtn.addEventListener("click",function(){
+    var w=borrarBtn.parentNode;borrarBtn.style.display="none";
+    var n=pendientes();
+    w.appendChild(el("div",{class:"btns"},[
+      el("span",{text:n?"Hay "+n+" registro(s) sin subir que se perderán. ¿Seguro?":"¿Seguro?",style:"align-self:center"}),
+      el("button",{class:"btn peligro",type:"button",text:"Sí, borrar",onclick:function(){
+        ENT.forEach(function(e){db.tablas[e.k]=[];});db.meta.cursores={};persist();render();}}),
+      el("button",{class:"btn",type:"button",text:"No",onclick:function(){render();}})]));
+  });
+  var info=el("div",{class:"banner ok",text:"Total: "+total()+" registros en este celular. "+(ses?"Conectado a la base como "+ses.email+".":"Sin conectar a la base: los datos solo están aquí.")});
+  [info,panel1,panel2,panel3,panel4,msg,panel5].forEach(function(n){v.appendChild(n);});
+}
+
+function exportarExcel(exportar,dec){
+  function generar(){
+    var wb=XLSX.utils.book_new();
+    ENT.forEach(function(e){
+      var cols=columnas(e);
+      var filas=[cols].concat(vivos(e.k).map(function(r){return filaPlana(e,r,cols).map(function(x){return x===null||x===undefined?"":x;});}));
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(filas),e.plural.slice(0,30));
+    });
+    var arr=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+    exportar("benadi_captura_"+fechaCorta()+".xlsx",new Blob([arr],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","Listo: Excel generado.");
+  }
+  if(window.XLSX){generar();return;}
+  dec("Preparando Excel…");
+  var s=document.createElement("script");
+  s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+  s.onload=function(){generar();};
+  s.onerror=function(){dec("Excel necesita internet la primera vez. Usa el JSON o los CSV.",true);};
+  document.head.appendChild(s);
+}
+
+/* ============ Inicio ============ */
+load();persist();
+(function(){
+  var q=document.getElementById("quien");
+  q.value=db.meta.capturado_por||"";
+  q.addEventListener("input",function(){db.meta.capturado_por=q.value.trim();persist();});
+  document.getElementById("estado").addEventListener("click",function(){irA("base");});
+  window.addEventListener("online",function(){pedirSync(300);});
+  window.addEventListener("offline",pintarEstado);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){pedirSync(300);}});
+  setInterval(function(){if(document.visibilityState==="visible"){sincronizar();}},120000);
+})();
+render();
+pedirSync(200);
+</script>
+</body>
+</html>
